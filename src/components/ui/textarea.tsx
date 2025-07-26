@@ -1,5 +1,6 @@
-import * as React from "react"
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 import { cn } from "@/lib/utils"
+import * as React from "react"
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 

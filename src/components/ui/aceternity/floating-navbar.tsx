@@ -1,10 +1,11 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
-import { useState } from "react"
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion"
 import Link from "next/link"
-import type { JSX } from "react/jsx-runtime" // Import JSX from react/jsx-runtime
+import { useState } from "react"
+import type { JSX } from "react/jsx-runtime"; // Import JSX from react/jsx-runtime
 
 export const FloatingNav = ({
   navItems,

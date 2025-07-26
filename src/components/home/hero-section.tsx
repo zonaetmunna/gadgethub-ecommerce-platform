@@ -1,10 +1,10 @@
 "use client"
 
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Spotlight } from "@/components/ui/aceternity/spotlight"
+import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
-import { ArrowRight, Zap, Shield, Truck } from "lucide-react"
+import { ArrowRight, Shield, Truck, Zap } from "lucide-react"
+import Link from "next/link"
 
 export function HeroSection() {
   return (
@@ -28,7 +28,7 @@ export function HeroSection() {
             </h1>
             <p className="text-xl md:text-2xl text-neutral-300 mb-8 max-w-3xl mx-auto">
               Discover cutting-edge gadgets and accessories that enhance your digital lifestyle. From wireless
-              headphones to smart chargers, we've got everything you need.
+              headphones to smart chargers, we&#39;ve got everything you need.
             </p>
           </motion.div>
 

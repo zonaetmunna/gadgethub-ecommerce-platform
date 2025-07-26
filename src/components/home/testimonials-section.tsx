@@ -40,7 +40,7 @@ export function TestimonialsSection() {
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">What Our Customers Say</h2>
           <p className="text-neutral-400 text-lg max-w-2xl mx-auto">
-            Don't just take our word for it. Here's what our satisfied customers have to say about their experience.
+            Don&apos;t just take our word for it. Here&lsquo;s what our satisfied customers have to say about their experience.
           </p>
         </div>
 
@@ -58,7 +58,7 @@ export function TestimonialsSection() {
                   <Star key={i} className="h-5 w-5 text-yellow-400 fill-current" />
                 ))}
               </div>
-              <p className="text-neutral-300 mb-6 italic">"{testimonial.content}"</p>
+              <p className="text-neutral-300 mb-6 italic">&quot;{testimonial.content}&quot;</p>
               <div className="flex items-center">
                 <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mr-4">
                   <span className="text-white font-semibold">{testimonial.name.charAt(0)}</span>

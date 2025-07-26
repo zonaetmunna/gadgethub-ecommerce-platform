@@ -1,9 +1,15 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
-import Link from "next/link"
-import { motion } from "framer-motion"
-import type { Brand } from "@prisma/client"
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import Link from "next/link";
+
+type Brand = {
+  id: string;
+  name: string;
+  slug: string;
+  // Add other fields if needed
+};
 
 async function fetchBrands(): Promise<Brand[]> {
   const response = await fetch("/api/brands")
@@ -43,7 +49,7 @@ export function BrandShowcase() {
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Trusted Brands</h2>
           <p className="text-neutral-400 text-lg max-w-2xl mx-auto">
-            We partner with the world's leading technology brands to bring you the highest quality products.
+            We partner with the world&apos;s leading technology brands to bring you the highest quality products.
           </p>
         </div>
 
