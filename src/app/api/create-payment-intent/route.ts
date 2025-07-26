@@ -177,6 +177,7 @@ export async function POST(request: NextRequest) {
           currency: "usd",
           product_data: {
             name: "Shipping",
+            
           },
           unit_amount: Math.round(shippingCost * 100),
         },
