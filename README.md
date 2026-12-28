@@ -1,223 +1,102 @@
-# 🛍️ GadgetHub - Premium Mobile Accessories Store
+# GadgetHub
 
-A modern, full-stack e-commerce platform built with Next.js 14, TypeScript, and Prisma. Specializing in premium mobile accessories including headphones, chargers, cables, LED lights, and mini printers.
+What it is: an online store for mobile accessories (headphones, chargers, cables, LED lights, mini printers) with cart, wishlist, Stripe checkout, orders and an admin dashboard.
 
-![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-14-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
-![Prisma](https://img.shields.io/badge/Prisma-Latest-2D3748)
+Live: https://gadget-hub-eight.vercel.app
 
-## 🚀 Recent Fixes & Improvements
+## Purpose
 
-### ✅ Fixed Issues (v1.0.1)
+A small shop needs the full buying flow: browse products by category and brand, keep a cart, pay, and see orders, while the owner manages the catalog and orders. GadgetHub does this in one Next.js app.
 
-**Cart Synchronization**
+As a portfolio piece it shows a full-stack Next.js 14 store: Prisma + PostgreSQL data model, Clerk auth with an admin role, Stripe hosted Checkout, a cart that syncs between the browser (Zustand + localStorage) and the database, and admin CRUD pages.
 
-- ✅ Fixed cart empty error by implementing proper sync between client and server
-- ✅ Enhanced Zustand cart store with server synchronization
-- ✅ Added automatic cart sync for authenticated users
-- ✅ Improved cart state management and error handling
+## Status
 
-**Database Schema**
+Active (polish list in the owner's PLAN.md, item P3). Deployed on Vercel.
 
-- ✅ Fixed Order model schema to match API expectations
-- ✅ Added proper billing address fields
-- ✅ Updated field naming consistency across the application
+- Works (by reading the code): product list and detail, categories, brands, search, cart (local and synced), wishlist, reviews, checkout with Stripe Checkout, success and cancel pages, order history, profile, admin pages (dashboard, products, categories, brands, orders, users).
+- Sign-in is a Clerk modal from the navbar. There is no `/sign-in` page: when a signed-out user opens a protected page (`/checkout`, `/orders`, `/admin`...), the middleware redirects to `/sign-in` and they get a 404.
+- There are two Next.js configs: `next.config.js` (used, Next.js loads it first) and `next.config.mjs` (ignored). Both skip lint and type errors during build.
+- `prisma` and `@clerk/nextjs` are set to `latest` in `package.json`. The lockfile pins Prisma 6.12 and Clerk 6.27: install with `--frozen-lockfile`.
+- No tests (`pnpm test` only prints a message). No CI.
 
-**Payment Processing**
+## Stack
 
-- ✅ Fixed create-payment-intent API to handle updated schema
-- ✅ Improved error handling and validation
-- ✅ Enhanced checkout flow with proper form validation
+Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui (Radix), Prisma 6 + PostgreSQL, Clerk, Stripe (Checkout Sessions), Zustand, TanStack Query.
 
-**Admin Management**
+## Folder structure
 
-- ✅ Enhanced admin setup script with better error handling
-- ✅ Improved admin access control and security
-- ✅ Added comprehensive admin setup instructions
+```
+src/app/                 pages: home, products, categories, brands, cart, wishlist, checkout, orders, profile
+src/app/admin/           admin pages: dashboard, products, categories, brands, orders, users
+src/app/api/             route handlers: products, cart, wishlist, reviews, search, orders,
+                         create-payment-intent (makes a Stripe Checkout session), verify-payment, admin/*
+src/components/          UI by area: home, products, cart, checkout, admin, layout, ui
+src/lib/                 Prisma client, Zustand stores, React Query client, types, helpers
+src/middleware.ts        Clerk route protection
+prisma/                  schema.prisma, migrations, seed.ts (categories, brands, products)
+scripts/                 setup-admin.ts (make a user admin), seed-database.sql
+docs/                    API, database, development, planning notes
+```
 
-**Related Products**
+## Prerequisites
 
-- ✅ Enhanced related products component with better error handling
-- ✅ Added product count display and improved caching
+- Node.js 18.17+ (Next.js 14). Node 20 LTS recommended.
+- pnpm 9 (lockfile is pnpm v9).
+- PostgreSQL 14+ (local, Docker, or a hosted one like Neon).
+- Clerk account (free) and Stripe account in test mode (free).
 
-## 📋 Quick Setup
-
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database
-- Clerk account for authentication
-- Stripe account for payments (optional)
-
-### Installation
-
-1. **Clone and install**
+## Setup and run
 
 ```bash
-git clone <repository-url>
-cd gadget-store
-npm install
+git clone https://github.com/zonaetmunna/gadgethub-ecommerce-platform.git
+cd gadgethub-ecommerce-platform
+pnpm install --frozen-lockfile        # also runs prisma generate
+cp .env.example .env                  # fill in DATABASE_URL, Clerk and Stripe keys
+pnpm prisma:migrate                   # create tables
+pnpm prisma:seed                      # sample categories, brands, products
+pnpm dev                              # http://localhost:3000
 ```
 
-2. **Environment Setup**
+Make yourself admin: sign in once, copy your Clerk user id, then `ADMIN_CLERK_ID=user_xxx pnpm setup:admin`. Open http://localhost:3000/admin.
 
-```bash
-cp .env.example .env.local
-```
+Full steps and troubleshooting: [docs/how-to-run.md](docs/how-to-run.md).
 
-Configure your `.env.local`:
+## Environment variables
 
-```env
-DATABASE_URL="postgresql://username:password@localhost:5432/gadget_store"
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
-CLERK_SECRET_KEY="sk_test_..."
-STRIPE_SECRET_KEY="sk_test_..." # Optional
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-```
+File: `.env` (copy from `.env.example`). Use `.env`, not `.env.local`: the Prisma CLI only reads `.env`.
 
-3. **Database Setup**
+| Name | Required | What it is | Where to get it | Example |
+|---|---|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string | your Postgres / Neon dashboard | `postgresql://postgres:postgres@localhost:5432/gadgethub` |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | yes | Clerk public key | Clerk dashboard > API keys | `pk_test_replace_me` |
+| `CLERK_SECRET_KEY` | yes | Clerk secret key | Clerk dashboard > API keys | `sk_test_replace_me` |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | no | Clerk sign-in route; leave empty (no page yet) | - | empty |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | no | Clerk sign-up route; leave empty | - | empty |
+| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL` | no | Page after sign-in | - | `/` |
+| `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | no | Page after sign-up | - | `/` |
+| `STRIPE_SECRET_KEY` | for checkout | Stripe secret key (test mode) | Stripe dashboard > Developers > API keys | `sk_test_replace_me` |
+| `NEXT_PUBLIC_APP_URL` | for checkout | App URL for Stripe success/cancel links | your URL | `http://localhost:3000` |
+| `ADMIN_CLERK_ID` | only for `setup:admin` | Clerk user id to make admin | Clerk dashboard > Users | `user_replace_me` |
 
-```bash
-npm run prisma:migrate
-npm run prisma:seed
-```
+## Tests, lint, build
 
-4. **Start Development**
+| Command | What it does |
+|---|---|
+| `pnpm lint` | `next lint` |
+| `pnpm type-check` | `tsc --noEmit` |
+| `pnpm build` / `pnpm start` | production build and serve |
+| `pnpm prisma:studio` | browse the database |
+| `pnpm db:reset` | drop, migrate and seed again (deletes data) |
 
-```bash
-npm run dev
-```
+No automated tests.
 
-### 🛡️ Admin Setup
+## Deploy
 
-To set up admin access:
+Vercel (live link above). Set the same env vars in Vercel, with `NEXT_PUBLIC_APP_URL` set to the Vercel URL. Run `pnpm prisma:migrate:deploy` against the production database.
 
-1. Sign up/Sign in to your application
-2. Get your Clerk User ID from [Clerk Dashboard](https://dashboard.clerk.dev/)
-3. Run the admin setup:
+## Docs
 
-```bash
-ADMIN_CLERK_ID=user_2ABC123DEF456 npm run setup:admin
-```
-
-## 🔧 Architecture & Features
-
-### Cart System
-
-- **Client-side**: Zustand store for immediate UI updates
-- **Server-side**: Database persistence for authenticated users
-- **Synchronization**: Automatic sync when users sign in/out
-- **Offline support**: Cart persists in localStorage
-
-### Payment Processing
-
-- **Stripe Integration**: Secure checkout with Stripe
-- **Order Management**: Complete order lifecycle tracking
-- **Address Handling**: Separate shipping and billing addresses
-
-### Admin Dashboard
-
-- **Product Management**: Full CRUD operations
-- **Order Tracking**: Real-time order status updates
-- **User Management**: Role-based access control
-- **Analytics**: Sales and performance metrics
-
-## 🧪 Testing & Debugging
-
-The application includes test utilities for debugging:
-
-```typescript
-import {
-  testCartSync,
-  testAdminAccess,
-  debugCartState,
-} from "@/lib/test-utils";
-
-// Test cart synchronization
-await testCartSync();
-
-// Test admin access
-await testAdminAccess();
-
-// Debug cart state
-debugCartState();
-```
-
-## 🐛 Troubleshooting
-
-### Cart Issues
-
-- **Empty cart error**: Ensure user is signed in and cart sync is enabled
-- **Items not persisting**: Check localStorage and database connection
-- **Sync failures**: Verify API endpoints are accessible
-
-### Admin Access
-
-- **Access denied**: Verify user has ADMIN role in database
-- **Setup failed**: Check Clerk User ID format and database connection
-
-### Payment Issues
-
-- **Stripe errors**: Verify STRIPE_SECRET_KEY in environment
-- **Order creation**: Check database schema and required fields
-
-## 📚 API Documentation
-
-### Cart Endpoints
-
-- `GET /api/cart` - Get user's cart items
-- `POST /api/cart` - Add item to cart
-- `PUT /api/cart` - Update item quantity
-- `DELETE /api/cart` - Remove item or clear cart
-
-### Admin Endpoints
-
-- `GET /api/admin/dashboard` - Dashboard statistics
-- `GET /api/admin/products` - Product management
-- `GET /api/admin/orders` - Order management
-- `GET /api/admin/users` - User management
-
-## 🔐 Security Features
-
-- **Authentication**: Clerk-based user management
-- **Authorization**: Role-based access control
-- **Data Validation**: Input validation and sanitization
-- **API Protection**: Authenticated routes and admin checks
-- **Payment Security**: Stripe-handled payment processing
-
-## 🚀 Deployment
-
-1. **Build the application**
-
-```bash
-npm run build
-```
-
-2. **Set production environment variables**
-3. **Deploy to your preferred platform** (Vercel, Netlify, etc.)
-4. **Run database migrations in production**
-
-## 📝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙋‍♂️ Support
-
-For support and questions:
-
-- Create an issue in the repository
-- Check the troubleshooting section above
-- Review the API documentation
-
----
-
-**Made with ❤️ by the GadgetHub Team**
+- [docs/how-to-run.md](docs/how-to-run.md): full run steps and troubleshooting
+- [docs/API.md](docs/API.md), [docs/DATABASE.md](docs/DATABASE.md), [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- [CHANGELOG.md](CHANGELOG.md)
