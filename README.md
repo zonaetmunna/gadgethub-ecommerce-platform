@@ -2,7 +2,7 @@
 
 What it is: an online store for mobile accessories (headphones, chargers, cables, LED lights, mini printers) with cart, wishlist, Stripe checkout, orders and an admin dashboard.
 
-Live: https://gadget-hub-eight.vercel.app
+Live: https://gadgethub-ecommerce-platform.vercel.app
 
 ## Purpose
 
